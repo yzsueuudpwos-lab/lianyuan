@@ -1,5 +1,6 @@
 /* 20261114 蓮緣便當外送費預估（Lalamove）
    20261115 成功送出後記住姓名／電話／取餐方式／外送地址（只存在這支手機）
+   20261123 估價改為中型空間（加大保溫袋）／一般訂單（車型在後端 Lalamove.gs）
    - 客人填地址 → 呼叫後端 GAS action=lalamoveQuote（金鑰只在 Apps Script 指令碼屬性，網頁沒有任何金鑰）
    - 估不到（後端還沒接上、地址找不到、Lalamove 沒回）→ 顯示「暫時無法估算，店家會用電話告知外送費」，訂單照樣可以送出
    - 外送資訊同時寫進送給後端的備註（【外送】開頭），舊版後端也看得到地址
@@ -10,6 +11,7 @@
   var LY_PICKUP_ADDR = '台北市大安區光復南路410號';
   var LY_FAIL_MSG = '暫時無法估算，店家會用電話告知外送費';
   var LY_REAL_NOTE = '實際以 Lalamove 叫車金額為準，多退少補';
+  var LY_VEHICLE_NOTE = '以中型空間（加大保溫袋）、一般訂單估價';
   var LY_METHOD = 'pickup'; // pickup | delivery
   var LY_QUOTE = null;      // {fee, quotationId, addrKey, distanceKm}
   var LY_FAIL = null;       // {addrKey, why}
@@ -130,7 +132,8 @@
     if (!isDelivery()) { showFee('', ''); return; }
     if (LY_LOADING) { showFee('load', '正在估算外送費…'); return; }
     if (quoteValid()) {
-      showFee('ok', '<span class="fee-amt">外送費預估 NT$' + fee() + '</span>' + LY_REAL_NOTE + '。' +
+      showFee('ok', '<span class="fee-amt">外送費預估 NT$' + fee() + '</span>' +
+        LY_VEHICLE_NOTE + '。' + LY_REAL_NOTE + '。' +
         (LY_QUOTE.distanceKm ? '<br>距離約 ' + LY_QUOTE.distanceKm + ' 公里。' : ''));
       return;
     }
@@ -245,7 +248,7 @@
   function lyReviewExtra() {
     if (!isDelivery()) return '🏪 自取：台北市大安區光復南路410號';
     var html = '🛵 外送（Lalamove）<br>📍 ' + (val('dlAddr') ? h(addrDisp(val('dlAddr'), val('dlFloor'))) : '<span style="color:#c0392b">（請填地址）</span>');
-    if (quoteValid()) html += '<br><span class="fee-amt" style="font-size:20px">外送費預估 NT$' + fee() + '</span>' + LY_REAL_NOTE;
+    if (quoteValid()) html += '<br><span class="fee-amt" style="font-size:20px">外送費預估 NT$' + fee() + '</span>' + LY_VEHICLE_NOTE + '。' + LY_REAL_NOTE;
     else if (quoteFailed()) html += '<br><b>' + LY_FAIL_MSG + '</b>';
     else html += '<br><span style="color:#c0392b">尚未查詢預估外送費</span>';
     return html;
