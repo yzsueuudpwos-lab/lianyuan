@@ -174,7 +174,7 @@ body.phone #goSt{font-size:18px}body.phone #goPeek{font-size:16px}
 #printSt.ok{display:block;background:#e7f6e4;color:#1d6b32;border:2px solid #8fcf86}#printSt.bad{display:block;background:#fdecea;color:#8a2b20;border:2px solid #e6a49b}
 body.phone #printSt{font-size:17px}
 </style>
-<link rel="stylesheet" href="ly-theme.css">
+<link rel="stylesheet" href="ly-theme.css"><link rel="stylesheet" href="ly-menu.css">
 </head><body><div class="a2hs" id="a2hs" role="note" hidden><span class="a2hs-t">📲 把接單加到主畫面，用起來會全螢幕像 App：Safari 點分享 → 加入主畫面</span><button type="button" class="a2hs-x" id="a2hs-x" aria-label="關閉提示">✕</button></div><div id="sndBan" onclick="unlockAudio();ding()">🔔 點一下開啟提示聲</div>
 <div id="pin"><div style="font-size:40px;font-weight:700">蓮緣素食 接單</div><div>請輸入店員密碼</div>
 <input id="pinIn" type="password" inputmode="numeric" autocomplete="off"><button onclick="savePin()">開始接單</button><div id="pinErr" style="color:#c00"></div></div>
@@ -447,4 +447,5 @@ function slotTxt(p){const m=String(p||'').match(/\d{1,2}:\d{2}/);return m?m[0]:'
 lyScan('.btns button.ok');lyScan('.done button[onclick^="reprint"]');lyScan('#edSave');lyScan('#ed .sh button.done');
 lyA2hs('ly-a2hs-dismissed-staff','📲 把接單加到主畫面，用起來會全螢幕像 App：Safari 點分享 → 加入主畫面','📲 把接單加到主畫面，用起來會全螢幕像 App：瀏覽器右上角 ⋮ → 加到主畫面');
 </script>
+<script src="ly-menu.js"></script>
 </body></html>
