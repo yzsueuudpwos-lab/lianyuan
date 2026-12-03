@@ -1,0 +1,73 @@
+/* 20261203 六大升級（客人頁）：熟客再點、今日售完、爆單延後提醒、許願抽屜、宇智速導流。全部可拿掉。 */
+body.ly-ux{--v2-r:22px}
+/* 今日售完：灰階＋鎖住加購 */
+body.ly-ux .card.so{position:relative}
+body.ly-ux .card.so img,body.ly-ux .card.so .noimg{filter:grayscale(1);opacity:.55}
+body.ly-ux .card.so h3,body.ly-ux .card.so .price{opacity:.55}
+body.ly-ux .card.so .sold{background:#c0392b;color:#fff;font-weight:900;letter-spacing:.04em}
+body.ly-ux .card.so .qty button:not(.m)[disabled]{opacity:.32;cursor:not-allowed;filter:grayscale(1)}
+body.ly-ux .card.so::after{content:'今日售完';position:absolute;top:12px;left:12px;background:#c0392b;color:#fff;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(192,57,43,.35);pointer-events:none}
+/* 爆單延後提醒／公告 */
+#lyRushBan,#lyAnn{margin:12px 14px 0;border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.6;font-weight:700}
+#lyRushBan{background:#fff4d6;color:#7a4b00;border:2px solid #f5b82e}#lyRushBan b{color:#c0392b}
+#lyAnn{background:var(--acc-soft,#e2f0dd);color:var(--ink,#141413)}
+html[data-theme="dark"] #lyRushBan{background:#3b2a1a;color:#ffd9a8;border-color:#a8742a}html[data-theme="dark"] #lyRushBan b{color:#ffb3a7}
+/* 熟客再點一次 */
+#lyReorder{margin:14px 14px 0;background:var(--ink,#141413);color:var(--paper,#faf9f5);border-radius:26px;padding:16px 16px 14px;box-shadow:var(--sh2,0 10px 30px #0003);animation:lyRoIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes lyRoIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.ly-ro-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.ly-ro-h b{font-size:19px;font-weight:900}
+.ly-ro-x{min-width:44px;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font-size:22px}
+.ly-ro-items{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ly-ro-chip{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+.ly-ro-chip.so{text-decoration:line-through;opacity:.6}
+.ly-ro-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ly-ro-f span{font-size:15px}.ly-ro-f b{font-size:24px;font-weight:900;margin:0 2px}.ly-ro-f small{opacity:.8}
+.ly-ro-go{min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--gold,#f5b82e);color:#141413;font-size:18px;font-weight:900;box-shadow:0 6px 16px rgba(245,184,46,.35);transition:transform .15s cubic-bezier(.34,1.45,.5,1)}
+.ly-ro-go:active{transform:scale(.94)}
+.ly-ro-n{margin:8px 0 0;font-size:14px;opacity:.85}
+html[data-theme="dark"] #lyReorder{background:#26261f;color:#f3f1ea}
+@media(min-width:700px){#lyReorder,#lyRushBan,#lyAnn,#lyV2Foot{max-width:1120px;margin-left:auto;margin-right:auto}}
+/* 導流卡片＋許願按鈕 */
+#lyV2Foot{display:flex;flex-direction:column;gap:10px;margin:18px 14px 0}
+.ly-wishbtn{min-height:52px;border:2px dashed var(--line,#ddd);border-radius:18px;background:var(--card,#fff);color:var(--ink,#141413);font-size:17px;font-weight:800;padding:0 16px;width:100%}
+.ly-promo{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:20px;background:var(--card,#fff);color:var(--ink,#141413);text-decoration:none;box-shadow:var(--sh,0 4px 14px #0001);border:1px solid var(--line,#eee)}
+.ly-prm-i{width:38px;height:38px;border-radius:12px;background:var(--ink,#141413);color:var(--gold,#f5b82e);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.ly-prm-t{flex:1;display:flex;flex-direction:column;line-height:1.35}.ly-prm-t b{font-size:15px}.ly-prm-t small{font-size:13px;color:var(--muted,#777);font-weight:700}
+.ly-prm-a{font-size:26px;color:var(--muted,#999)}
+.ly-okx{display:flex;flex-direction:column;gap:8px;margin-top:12px;text-align:left}
+.ly-okx .ly-promo{box-shadow:none}
+/* 許願抽屜（分段：半屏／全屏）*/
+#lyWish{display:none;position:fixed;inset:0;z-index:70;background:rgba(20,20,19,.45);align-items:flex-end;justify-content:center}
+#lyWish.lyp-closing{display:flex!important;pointer-events:none}
+#lyWish .in{background:var(--card,#fff);color:var(--ink,#141413);width:100%;max-width:640px;border-radius:28px 28px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.2);transition:height .3s cubic-bezier(.22,1,.36,1);overflow:hidden}
+#lyWish .in.ly-half{height:62vh;height:62dvh}#lyWish .in.ly-full{height:94vh;height:94dvh}
+.ly-w-hd{flex:none;padding:0 16px 10px;touch-action:none}
+.ly-w-grab{display:flex;justify-content:center;width:100%;min-height:28px;border:0;background:none;padding:10px 0 6px}.ly-w-grab i{width:44px;height:5px;border-radius:9px;background:var(--line,#ddd)}
+.ly-w-hr{display:flex;align-items:center;justify-content:space-between}.ly-w-hr h2{margin:0;font-size:20px;font-weight:900}
+.ly-w-x{min-width:44px;min-height:44px;border:0;border-radius:999px;background:var(--paper,#f4f4f0);color:inherit;font-size:22px}
+.ly-w-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--paper,#f2f1ec);border-radius:999px;padding:4px;margin-top:10px}
+.ly-w-seg button{position:relative;z-index:1;min-height:44px;border:0;background:none;border-radius:999px;font-size:16px;font-weight:800;color:var(--muted,#666);transition:color .25s}
+.ly-w-seg button.on{color:var(--paper,#fff)}
+.ly-w-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--ink,#141413);transition:transform .32s cubic-bezier(.34,1.45,.5,1)}
+.ly-w-seg.r .ly-w-ind{transform:translateX(100%)}
+.ly-w-bd{flex:1;overflow:auto;padding:4px 16px 10px;-webkit-overflow-scrolling:touch}
+.ly-w-tip{font-size:15px;color:var(--muted,#666);margin:6px 0 10px;line-height:1.5}
+#lyWish textarea,#lyWish input{width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--input-border,#ddd);background:var(--input-bg,#fff);color:inherit;font-family:inherit}
+#lyWish textarea{resize:none;line-height:1.5}
+.ly-w-cnt{text-align:right;font-size:13px;color:var(--muted,#888);margin:4px 2px 0}
+.ly-w-l{display:block;font-size:14px;font-weight:700;margin:12px 2px 6px;color:var(--ink2,#333)}
+.ly-w-st{min-height:24px;margin-top:10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.ly-w-st.ok{color:var(--acc,#2f7d3b)}.ly-w-st.bad{color:#c0392b}
+.ly-w-ft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#eee)}
+.ly-w-send{width:100%;min-height:54px;border:0;border-radius:999px;background:var(--ink,#141413);color:var(--paper,#fff);font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s cubic-bezier(.34,1.45,.5,1)}
+.ly-w-send:active{transform:scale(.96)}.ly-w-send:disabled{opacity:.6}
+.ly-w-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:lyspin .7s linear infinite}
+@keyframes lyspin{to{transform:rotate(360deg)}}
+html[data-theme="dark"] #lyWish{background:rgba(0,0,0,.62)}
+/* 共用：畫勾 + toast */
+.lyp-chk{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:lypDraw .42s .05s cubic-bezier(.22,1,.36,1) forwards;flex:none}
+.lyp-chk.lyp-big{width:30px;height:30px}
+@keyframes lypDraw{to{stroke-dashoffset:0}}
+#lyV2Toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;z-index:90;max-width:90vw;box-sizing:border-box;background:var(--ink,#141413);color:var(--paper,#fff);padding:12px 18px;border-radius:999px;font-size:15px;font-weight:800;text-align:center;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.22,1,.36,1)}
+#lyV2Toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#lyReorder{animation:none}.ly-w-ind,#lyWish .in,.ly-ro-go,.ly-w-send{transition:none}.lyp-chk{animation:none;stroke-dashoffset:0}}
