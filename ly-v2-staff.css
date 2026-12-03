@@ -1,0 +1,112 @@
+/* 20261203 六大升級（接單頁）：KPI 看板、現場救火、彈性開關、防連點打勾、按鈕出發彈窗、Google 登入、悄悄話。
+   接單主畫面維持俐落：不加懸浮導覽列，只有輕回饋。全部綁 body.lyv2，拿掉這支檔＝回到原樣。 */
+body.lyv2{--v2-ink:#141413;--v2-card:#fff;--v2-line:#ebe8df;--v2-muted:#6b6a63;--v2-acc:#2f7d3b;--v2-hot:#e0691f;--v2-red:#c0392b;--v2-gold:#f5b82e}
+html:not([data-theme="dark"]) body.lyv2:not(.setmode) header{background:var(--ly-brand,#3f7d3a)}
+html[data-theme="dark"] body.lyv2{--v2-ink:#f3f1ea;--v2-card:#1f1f1c;--v2-line:#2f2e2a;--v2-muted:#a7a49a}
+/* ---------- KPI 看板 ---------- */
+#lyKpi{background:var(--v2-card);border-radius:24px;padding:14px 14px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(20,20,19,.05),0 8px 22px rgba(20,20,19,.07)}
+.lk-h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;gap:8px}.lk-hr{display:flex;align-items:center;gap:8px}
+.lk-min{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#f2f1ec;color:var(--v2-ink);font-size:16px;font-weight:800}
+.lk-mini{display:none;font-size:18px;color:var(--v2-ink);padding:2px 6px 0;line-height:1.5}.lk-mini b{font-weight:900}
+#lyKpi.min .lk-g{display:none}#lyKpi.min .lk-mini{display:block}#lyKpi.min .lk-h{margin-bottom:4px}.lk-h b{font-size:22px;font-weight:900;color:var(--v2-ink)}.lk-h span{font-size:15px;color:var(--v2-muted)}
+.lk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lk-c{position:relative;overflow:hidden;border-radius:18px;padding:12px 14px;height:180px;box-sizing:border-box;background:#f6f4ee;color:var(--v2-ink);display:flex;flex-direction:column;gap:2px}
+.lk-c[data-k="orders"]{background:#141413;color:#fff}.lk-c[data-k="rev"]{background:#f5b82e;color:#141413}.lk-c[data-k="visit"]{background:#e2f0dd;color:#14361a}.lk-c[data-k="top"]{background:#fdeadb;color:#4a2508}
+.lk-c small{font-size:15px;font-weight:800;opacity:.8}
+.lk-v{display:flex;align-items:baseline;gap:4px;line-height:1.05}.lk-v b{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.lk-v i{font-style:normal;font-size:15px;font-weight:800;opacity:.85}
+.lk-s{font-size:14px;font-weight:700;opacity:.85}
+.lk-fun{display:flex;flex-direction:column;gap:3px;margin-top:4px}.lf{display:grid;grid-template-columns:34px 1fr 30px;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.lf i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,#2f7d3b var(--w),rgba(47,125,59,.15) var(--w));transition:background .6s}.lf b{text-align:right}
+.lk-top ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:t;display:flex;flex-direction:column;gap:4px}
+.lk-top li{counter-increment:t;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800}.lk-top li::before{content:counter(t);width:22px;height:22px;border-radius:50%;background:#e0691f;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.lk-top li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk-top li.no{opacity:.4}
+/* 等高骨架：卡片高度固定，資料到之前蓋一層微光 */
+.lk-sk{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#ece9e1 30%,#f6f4ee 50%,#ece9e1 70%);background-size:300% 100%;animation:lkSh 1.2s linear infinite;transition:opacity .35s}
+#lyKpi.ready .lk-sk{opacity:0;pointer-events:none}
+@keyframes lkSh{to{background-position:-150% 0}}
+html[data-theme="dark"] .lk-sk{background:linear-gradient(100deg,#24241f 30%,#2e2e28 50%,#24241f 70%);background-size:300% 100%}
+html[data-theme="dark"] .lk-c[data-k="visit"]{background:#1e3322;color:#d8f0d8}html[data-theme="dark"] .lk-c[data-k="top"]{background:#3b2a1a;color:#ffe2c4}html[data-theme="dark"] .lk-c[data-k="orders"]{background:#000}
+/* ---------- 現場救火 ---------- */
+#lyRescue{background:var(--v2-card);border-radius:24px;padding:14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(20,20,19,.05),0 8px 22px rgba(20,20,19,.07);border:3px solid transparent;transition:border-color .3s}
+#lyRescue.rushing{border-color:#f5b82e}
+.lr-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 10px}.lr-h b{font-size:22px;font-weight:900;color:var(--v2-ink)}
+.lr-wish{position:relative;min-height:48px;padding:0 16px;border:0;border-radius:999px;background:#141413;color:#fff;font-size:17px;font-weight:800}
+.lr-badge{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:12px;background:#e04f5f;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box;animation:lrPop .35s cubic-bezier(.34,1.45,.5,1)}
+@keyframes lrPop{from{transform:scale(0)}to{transform:scale(1)}}
+.lr-rush{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border-radius:18px;padding:10px 12px;margin-bottom:12px}
+.lr-rt{flex:1;min-width:140px;display:flex;flex-direction:column}.lr-rt small{font-size:15px;color:#7a4b00;font-weight:800}.lr-rt b{font-size:30px;font-weight:900;color:#141413}.lr-rt b.on{color:#c0392b}
+.lr-plus{min-height:64px;padding:0 22px;border:0;border-radius:18px;background:#e0691f;color:#fff;font-size:24px;font-weight:900;box-shadow:0 6px 16px rgba(224,105,31,.3);transition:transform .15s cubic-bezier(.34,1.45,.5,1)}
+.lr-zero{min-height:64px;padding:0 18px;border:2px solid #141413;border-radius:18px;background:#fff;color:#141413;font-size:20px;font-weight:800}
+.lr-plus:active,.lr-zero:active{transform:scale(.94)}.lr-plus:disabled,.lr-zero:disabled{opacity:.55}
+.lr-st{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 16px;border:0;border-radius:16px;background:#f6f4ee;color:var(--v2-ink);text-align:left;font:inherit;box-sizing:border-box}
+.lr-st small{font-size:18px;font-weight:900;flex:none}.lr-st span{flex:1;min-width:0;font-size:15px;color:var(--v2-muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr-st span.on{color:#c0392b}
+.lr-chev{font-style:normal;font-size:18px;transition:transform .3s cubic-bezier(.22,1,.36,1)}#lyRescue.soldopen .lr-chev{transform:rotate(180deg)}
+.lr-list{margin-top:8px}.lr-list[hidden]{display:none}
+html[data-theme="dark"] .lr-st{background:#26261f}
+.lr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.lr-it{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 8px 6px 14px;border-radius:16px;background:#f6f4ee;color:var(--v2-ink);transition:background .25s}
+.lr-it span{flex:1;min-width:0;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr-it em{font-style:normal;font-size:13px;font-weight:800;color:var(--v2-muted)}
+.lr-it.so{background:#fdecea}.lr-it.so span{color:#8a2b20;text-decoration:line-through}.lr-it.so em{color:#c0392b}
+.lr-empty{color:var(--v2-muted);font-size:16px;padding:8px}
+html[data-theme="dark"] .lr-rush{background:#3b2a1a}html[data-theme="dark"] .lr-rt b{color:#f3f1ea}html[data-theme="dark"] .lr-it{background:#26261f}html[data-theme="dark"] .lr-it.so{background:#3a1f1c}
+/* ---------- 彈性開關（Elastic Toggle）：≥44px、按住會拉長、放開彈回 ---------- */
+.et{position:relative;flex:none;width:76px;height:46px;border:0;border-radius:23px;background:#d9d6cc;padding:0;cursor:pointer;transition:background .3s;touch-action:manipulation}
+.et .et-k{position:absolute;top:4px;left:4px;width:38px;height:38px;border-radius:19px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .42s cubic-bezier(.34,1.56,.5,1),width .2s cubic-bezier(.34,1.56,.5,1)}
+.et:active .et-k{width:48px}
+.et.on{background:#c0392b}.et.on .et-k{left:34px}.et.on:active .et-k{left:24px}
+.et.pulse{animation:etP .4s cubic-bezier(.34,1.56,.5,1)}@keyframes etP{40%{transform:scale(1.08,.94)}100%{transform:none}}
+.et:disabled{opacity:.7;cursor:progress}
+.et::before{content:'';position:absolute;inset:-6px}
+/* ---------- 防連點：處理中鎖定＋畫勾 ---------- */
+.card.lyv2-locked .btns button{position:relative;pointer-events:none;opacity:.55}
+.card.lyv2-locked .btns::after{content:'⏳ 處理中，請稍等…';display:block;position:absolute;left:0;right:0;text-align:center;font-size:20px;font-weight:800;color:#555;margin-top:6px}
+.card .btns{position:relative}
+.btns button,.done button,#onBtn,.big,.lr-plus{transition:transform .15s cubic-bezier(.34,1.45,.5,1)}
+.btns button:active,.done button:active,.big:active{transform:scale(.95)}
+.lyv2-okfx{position:fixed;z-index:120;transform:translate(-50%,-50%) scale(.6);opacity:0;background:#2e8b3d;color:#fff;border-radius:999px;padding:12px 22px;display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;box-shadow:0 10px 30px rgba(46,139,61,.45);animation:okIn .3s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none;white-space:nowrap}
+.lyv2-okfx.out{animation:okOut .15s ease-out forwards}
+@keyframes okIn{to{transform:translate(-50%,-50%) scale(1);opacity:1}}@keyframes okOut{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(-50%,-50%) scale(.9);opacity:0}}
+.lyp-chk{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:lypDraw .42s .08s cubic-bezier(.22,1,.36,1) forwards;flex:none}
+@keyframes lypDraw{to{stroke-dashoffset:0}}
+.lyv2-det{font-size:18px;font-weight:800;min-height:44px;padding:4px 14px;margin-left:10px;border:2px solid #3f7d3a;border-radius:999px;background:#fff;color:#3f7d3a;vertical-align:middle}
+.done .lyv2-det{background:#fff!important;color:#3f7d3a!important;border:2px solid #3f7d3a!important}
+/* ---------- 按鈕出發彈窗（收合中保持可見讓動畫跑完）---------- */
+.mdl.lyp-closing,#ed.lyp-closing{display:flex!important;pointer-events:none}
+body.lyv2 #ed .sheet{animation:none}
+body.lyv2 .mdl .bx{border-radius:28px}
+#lyOrd .bx{text-align:left}#lyOrd .ic,#lyOrd h3{text-align:center}
+.lo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.lo-g div{background:#f6f4ee;border-radius:14px;padding:8px 12px}.lo-g .w{grid-column:1/-1}
+.lo-g small{display:block;font-size:15px;color:#6b6a63}.lo-g b{font-size:24px}
+.lo-it{font-family:inherit;font-size:28px;font-weight:800;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;border:2px dashed #e0a800}
+.lo-nt{font-size:22px;background:#fdecea;border-radius:12px;padding:8px 12px}.lo-tot{font-size:20px;color:#333;margin:8px 0}
+html[data-theme="dark"] .lo-g div,html[data-theme="dark"] .lo-it{background:#2a2418;color:#f3f1ea}
+/* ---------- Google 登入＋備用密碼 ---------- */
+#pin.lyv2-pin{background:linear-gradient(180deg,#faf9f5,#eef5ea);padding:20px;box-sizing:border-box}
+#pin.lyv2-pin>div:first-child{font-weight:900!important;color:#141413}
+.lg-pinlab{font-size:20px;font-weight:800;color:#6b6a63}
+#pin.lyv2-pin input{border-radius:18px;border:3px solid #141413;background:#fff}
+#pin.lyv2-pin>button{border-radius:999px;background:#141413;min-width:260px;font-weight:900}
+#lyGLogin{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,90vw)}
+.lg-or{display:flex;align-items:center;gap:10px;width:100%;color:#6b6a63;font-size:18px}.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:#d9d6cc}
+.lg-btn-wrap{min-height:48px;display:flex;justify-content:center}
+#lyGBtn .lg-fake{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:auto;max-width:100%;height:auto;min-height:52px;margin:0 auto;padding:0 22px;white-space:nowrap;line-height:1.2;box-shadow:none;opacity:1;cursor:not-allowed;border-radius:999px;border:2px solid #d9d6cc;background:#fff;color:#6b6a63;font-size:18px;font-weight:800}
+.lg-g{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+.lg-tip{font-size:16px;color:#6b6a63;text-align:center;line-height:1.5}.lg-tip.bad{color:#c0392b;font-weight:800}
+/* ---------- 悄悄話 ---------- */
+.lw-list{display:flex;flex-direction:column;gap:10px}
+.lw-it{background:#fff;border-radius:16px;padding:12px 14px;border-left:6px solid #e0691f}.lw-it.new{box-shadow:0 0 0 3px #f5b82e}
+.lw-h{display:flex;align-items:center;gap:8px}.lw-h time{margin-left:auto;font-size:14px;color:#6b6a63}
+.lw-k{font-size:15px;font-weight:800;border-radius:999px;padding:2px 10px}.lw-k.w{background:#fdeadb;color:#a14a0b}.lw-k.n{background:#e2f0dd;color:#1d5a26}
+.lw-new{background:#e04f5f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.lw-it p{font-size:20px;line-height:1.5;margin:8px 0;white-space:pre-wrap}.lw-f{font-size:15px;color:#6b6a63}
+html[data-theme="dark"] .lw-it{background:#1f1f1c;color:#f3f1ea}
+/* ---------- 手機版 ---------- */
+body.phone .lk-g{grid-template-columns:1fr 1fr;gap:8px}
+body.phone .lk-c{height:118px;padding:10px 12px}body.phone .lk-fun{display:none}body.phone .lk-top li{font-size:13px}body.phone .lk-top li::before{width:18px;height:18px;font-size:11px}body.phone .lk-h span#lkUpd{display:none}
+body.phone .lr-rt{flex:1 1 100%}body.phone .lr-rt b{font-size:24px}body.phone .lr-st small{font-size:16px}body.phone .lk-mini{font-size:15px}body.phone .lk-v b{font-size:30px}body.phone .lk-h b,body.phone .lr-h b{font-size:19px}
+body.phone .lr-plus{flex:1;font-size:20px;min-height:58px}body.phone .lr-zero{min-height:58px}
+body.phone .lr-list{grid-template-columns:1fr}body.phone .lr-it span{font-size:17px}
+body.phone .lyv2-det{font-size:15px;min-height:44px;padding:2px 10px}
+body.phone .lo-it{font-size:20px}body.phone .lo-g b{font-size:18px}
+body.phone .lr-wish{font-size:15px;min-height:44px;padding:0 12px}
+@media(prefers-reduced-motion:reduce){.lk-sk{animation:none}.et .et-k,.et,.lr-badge,.et.pulse{transition:none;animation:none}.lyv2-okfx{animation:none;opacity:1;transform:translate(-50%,-50%)}.lyp-chk{animation:none;stroke-dashoffset:0}}
