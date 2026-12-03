@@ -1,9 +1,9 @@
-/** 20261203 蓮緣前後台六大升級：GAS 後端補丁（預覽版，尚未部署；不要直接覆蓋線上版）
+/** 20261203 蓮緣前後台六大升級：GAS 後端補丁（已核准上線；照下列步驟貼到 Apps Script，不要整份覆蓋線上 Code.gs）
  * 部署方式：把本檔整個貼成 Apps Script 專案裡的新檔「V2.gs」，再照下面【改 Code.gs 的 5 個地方】改，最後「部署 → 管理部署 → 編輯 → 新版本」。
  *
  * 新增的指令碼屬性（專案設定 → 指令碼屬性；都是公開資訊，不是密碼）：
- *   GOOGLE_CLIENT_ID  = Google 登入的公開 Client ID（xxxx.apps.googleusercontent.com），沒設＝只用 PIN
- *   GOOGLE_WHITELIST  = 允許登入的 Email，逗號分隔，例如 yzsueuudpwos@gmail.com
+ *   GOOGLE_CLIENT_ID  = 630835338806-ovovimf38a3gmpqetio80sb6i2jiqdfd.apps.googleusercontent.com
+ *   GOOGLE_WHITELIST  = yzsueuudpwos@gmail.com
  *
  * 【改 Code.gs 的 5 個地方】
  * 1. doGet：把
@@ -103,4 +103,10 @@ function wishes_() {
   const v = n > 0 ? sh.getRange(Math.max(2, sh.getLastRow() - 99), 1, Math.min(n, 100), WISH_HEAD.length).getValues() : [];
   return { ok: true, wishes: v.reverse().map(x => ({ time: fmt_(x[0]), kind: String(x[1]), text: String(x[2]), name: String(x[3]), contact: String(x[4]) })) };
 }
-function setupV2() { sheet_(SH_WISH, WISH_HEAD); }
+function setupV2() {
+  sheet_(SH_WISH, WISH_HEAD);
+  const props = PropertiesService.getScriptProperties();
+  // 只寫公開 Client ID 與白名單；已有值就不動。絕不要把 client secret 寫進來。
+  if (!props.getProperty('GOOGLE_CLIENT_ID')) props.setProperty('GOOGLE_CLIENT_ID', '630835338806-ovovimf38a3gmpqetio80sb6i2jiqdfd.apps.googleusercontent.com');
+  if (!props.getProperty('GOOGLE_WHITELIST')) props.setProperty('GOOGLE_WHITELIST', 'yzsueuudpwos@gmail.com');
+}

@@ -33,7 +33,7 @@
       timeoutMs: 4000
     },
     // 接單頁 Google 一鍵登入（Google Identity Services）：只放「公開」Client ID；空白＝自動隱藏、只用密碼
-    googleClientId: '',
+    googleClientId: '630835338806-ovovimf38a3gmpqetio80sb6i2jiqdfd.apps.googleusercontent.com',
     googleWhitelist: ['yzsueuudpwos@gmail.com'],
     // 導流：想要這套點餐系統？
     promo: {
