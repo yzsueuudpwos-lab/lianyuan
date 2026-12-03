@@ -135,3 +135,36 @@ body.ly-resizing #lySide,body.ly-resizing #setv{transition:none}
   .ly-ind,.ly-acc-b,.ly-acc-h .ly-chev,.ly-b .ly-chev,#lySide,body.setmode #setv,.ly-fly,.ly-collapse i,nav.ly-sl a,.ly-flash{transition:none!important;animation:none!important}
 }
 .ly-sorting #navR{pointer-events:none!important;opacity:.3}
+
+/* ===== 20261203 客人手機底部懸浮導覽列（待發佈）=====
+   只在客人點餐頁（有 #catNav）且手機寬度 <700px。分類列 nav 脫離頂部、變成浮在購物車列上方的玻璃膠囊。
+   店內收銀／接單頁不載入這段（沒有 #catNav，且選擇器都綁 body.ly-fnav）。 */
+@media (max-width:699px){
+  body.ly-fnav{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
+  body.ly-fnav header nav.ly-sl{
+    position:fixed;left:12px;right:12px;bottom:calc(var(--ly-stack,72px) + 10px);z-index:8;margin:0;
+    padding:6px;gap:4px;align-items:center;border-radius:30px;
+    background:rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(0,0,0,.16),0 1px 0 rgba(255,255,255,.6) inset;
+    transition:transform .38s var(--ly-ease),opacity .28s,visibility 0s linear 0s,right .25s var(--ly-ease);
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  body.ly-fnav:has(#fab.show) header nav.ly-sl{right:96px}
+  html[data-theme="dark"] body.ly-fnav header nav.ly-sl{background:rgba(28,34,28,.58);border-color:rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08) inset}
+  @media (prefers-color-scheme:dark){html:not([data-theme="light"]) body.ly-fnav header nav.ly-sl{background:rgba(28,34,28,.58);border-color:rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08) inset}}
+  body.ly-fnav header nav.ly-sl a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:24px;touch-action:manipulation}
+  body.ly-fnav header nav.ly-sl .ly-ind{border-radius:24px;transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .5s cubic-bezier(.34,1.45,.5,1),height .3s,opacity .2s}
+  body.ly-fnav header nav.ly-sl .ly-ind.ly-nt{transition:none}
+  /* 點擊彈性：膠囊先壓扁再回彈（用獨立的 scale 屬性，不干擾 translate 位移） */
+  body.ly-fnav header nav.ly-sl .ly-ind.ly-pop{animation:lyPop .46s cubic-bezier(.34,1.56,.5,1)}
+  @keyframes lyPop{0%{scale:1}28%{scale:1.14 .86}62%{scale:.97 1.05}100%{scale:1}}
+  /* 場景感知：往下滑收起（沉到畫面下方並淡出），往上滑／頁頂／頁底恢復 */
+  body.ly-fnav.ly-fhide header nav.ly-sl{transform:translateY(calc(100% + var(--ly-stack,72px) + 30px));opacity:0;pointer-events:none;
+    visibility:hidden;transition:transform .38s var(--ly-ease),opacity .28s,visibility 0s linear .38s,right .25s var(--ly-ease)}
+  body.ly-fnav #toast{bottom:calc(var(--ly-stack,72px) + 84px)}
+}
+@media (max-width:699px) and (prefers-reduced-motion:reduce){
+  body.ly-fnav header nav.ly-sl,body.ly-fnav.ly-fhide header nav.ly-sl{transition:opacity .01s,visibility 0s}
+  body.ly-fnav header nav.ly-sl .ly-ind{transition:none}
+  body.ly-fnav header nav.ly-sl .ly-ind.ly-pop{animation:none}
+}

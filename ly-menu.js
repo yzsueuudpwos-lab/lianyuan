@@ -82,6 +82,51 @@
     if (W.lyScan) { /* 分類連結本來就沒有觸覺，這裡不加；點擊時用 Android vibrate 即可 */ }
   }
 
+  // ===== 客人頁（手機）：底部懸浮玻璃導覽列＋場景感知收合 =====
+  // 只在 <700px 啟用；沒有 #catNav、或是寬螢幕時完全不動。收合時 a.on（選中項）原封不動。
+  function initFloatNav() {
+    var nav = D.querySelector('header nav.ly-sl'); if (!nav) return;
+    var mq = W.matchMedia('(max-width:699px)'), body = D.body, bar = $('bar'), yb = $('ybar');
+    var lastY = W.scrollY || 0, acc = 0, hidden = false, hold = 0, raf = 0;
+    function vib() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+    // 導覽列要浮在購物車列（與年菜預購列）上方：量實際高度，不寫死
+    function stack() {
+      if (!mq.matches) return;
+      var top = W.innerHeight, els = [bar, yb];
+      els.forEach(function (e) { if (!e) return; var r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).display !== 'none') top = Math.min(top, r.top); });
+      D.documentElement.style.setProperty('--ly-stack', Math.max(0, Math.round(W.innerHeight - top)) + 'px');
+    }
+    function show(v) {
+      if (v === !hidden) return; hidden = !v; body.classList.toggle('ly-fhide', hidden);
+      if (hidden) { try { if (nav.contains(D.activeElement)) D.activeElement.blur(); } catch (e) {} }
+    }
+    function onScroll() {
+      raf = 0; if (!mq.matches) { show(true); return; }
+      var y = Math.max(0, W.scrollY), d = y - lastY; lastY = y;
+      var max = D.documentElement.scrollHeight - W.innerHeight;
+      if (y <= 48 || y >= max - 48) { acc = 0; show(true); return; }      // 頁頂／頁底保持顯示
+      if (Date.now() < hold) { acc = 0; return; }                          // 點分類後的程式捲動不收合
+      if ((d > 0) !== (acc > 0)) acc = 0;                                  // 換方向就重算累積
+      acc += d;
+      if (acc > 16 && y > 120) show(false);                                // 往下累積 16px 才收
+      else if (acc < -8) show(true);                                       // 往上 8px 就回來
+    }
+    W.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      hold = Date.now() + (reduced() ? 300 : 1000); show(true); vib();
+      var ind = nav.querySelector('.ly-ind');
+      if (ind && !reduced()) { ind.classList.remove('ly-pop'); void ind.offsetWidth; ind.classList.add('ly-pop'); setTimeout(function () { ind.classList.remove('ly-pop'); }, 520); }
+    });
+    nav.addEventListener('focusin', function () { show(true); });
+    function apply() { body.classList.toggle('ly-fnav', mq.matches); if (!mq.matches) show(true); stack(); var s = nav.__lySl; if (s) s.sync(true); }
+    try { mq.addEventListener('change', apply); } catch (e) { try { mq.addListener(apply); } catch (e2) {} }
+    W.addEventListener('resize', stack);
+    try { var ro = new ResizeObserver(stack); if (bar) ro.observe(bar); if (yb) ro.observe(yb); } catch (e) {}
+    try { var mo = new MutationObserver(stack); if (yb) mo.observe(yb, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
+    apply();
+  }
+
   // ===== 接單頁：店家設定 =====
   function initStaff() {
     var setv = $('setv'), tabs = D.querySelector('#setv .tabs'); if (!setv || !tabs) return;
@@ -356,7 +401,7 @@
   }
 
   function boot() {
-    try { if ($('catNav')) initCustomer(); } catch (e) { console.warn('ly-menu customer', e); }
+    try { if ($('catNav')) { initCustomer(); initFloatNav(); } } catch (e) { console.warn('ly-menu customer', e); }
     try { if ($('setv')) initStaff(); } catch (e) { console.warn('ly-menu staff', e); }
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
