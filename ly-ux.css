@@ -1,0 +1,246 @@
+/* 20261203 蓮緣客人點餐頁大翻新（預覽）：宇智速風格＋12 項微互動＋按鈕出發彈窗
+   只有 index.html（客人頁）載入這支；接單／收銀（staff.html）、標籤列印（print.html）不載入、完全不受影響。
+   所有規則都綁 body.ly-ux。顏色走變數，深色模式（html[data-theme="dark"]）一套對應。
+   這支檔案拿掉，頁面回到原本樣子照常可用。 */
+
+/* ---------- 色票與字 ---------- */
+body.ly-ux{
+  --paper:#FAF9F5;--card:#fff;--ink:#141413;--ink2:#3d3c37;--muted:#6b6a63;--line:#ebe8df;
+  --acc:#2f7d3b;--acc-soft:#e2f0dd;--acc-ink:#fff;--hot:#e0691f;--hot-soft:#fdeadb;--gold:#f5b82e;
+  --sh:0 1px 2px rgba(20,20,19,.05),0 8px 22px rgba(20,20,19,.07);--sh2:0 10px 32px rgba(20,20,19,.16);
+  --r:22px;--pill:999px;--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.45,.5,1);
+  /* 舊變數對應到新色，讓 ly-theme.css／ly-delivery 的規則一起換 */
+  --bg:var(--paper);--fg:var(--ink);--t:var(--ink);--g:var(--acc);--g2:var(--acc-soft);--o:var(--hot);
+  --input-bg:#fff;--input-border:#dedad0;--sk-a:#ece9e1;--sk-b:#f6f4ee;
+  --ly-ind:var(--ink);--ly-onind:#fff;--ly-ease:var(--ease-out);
+  background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC",-apple-system,"Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html[data-theme="dark"] body.ly-ux{
+  --paper:#141413;--card:#1f1f1c;--ink:#f3f1ea;--ink2:#d9d6cc;--muted:#a7a49a;--line:#2f2e2a;
+  --acc:#7fd08a;--acc-soft:#1e3322;--acc-ink:#0f1a10;--hot:#f4a259;--hot-soft:#3b2a1a;--gold:#f5c95a;
+  --sh:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);--sh2:0 12px 36px rgba(0,0,0,.6);
+  --input-bg:#262622;--input-border:#3d3c36;--sk-a:#24241f;--sk-b:#2e2e28;
+  --ly-ind:var(--ink);--ly-onind:#141413;
+  background:var(--paper);color:var(--ink)}
+
+/* ---------- 標頭 ---------- */
+/* 注意：header 不能加 backdrop-filter／transform，否則懸浮導覽列（header 裡的 position:fixed）會被困在 header 裡 */
+body.ly-ux header,html[data-theme="dark"] body.ly-ux header{background:var(--paper);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+body.ly-ux .top{padding:10px 14px;gap:8px}
+body.ly-ux .top b,html[data-theme="dark"] body.ly-ux .top b{white-space:nowrap;font-size:19px;font-weight:900;letter-spacing:.5px;color:var(--ink)}
+body.ly-ux .top a,html[data-theme="dark"] body.ly-ux .top a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--pill);
+  background:var(--ink);color:var(--paper);font-weight:800;font-size:13px;white-space:nowrap}
+@media (max-width:389px){body.ly-ux .top b{font-size:17px}}
+body.ly-ux nav a,html[data-theme="dark"] body.ly-ux nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:var(--pill);
+  font-weight:800;font-size:15px;color:var(--ink);background:var(--card)}
+body.ly-ux nav.ly-sl a{box-shadow:inset 0 0 0 1.5px var(--line)}
+body.ly-ux nav.ly-sl a.on{color:var(--ly-onind)!important;box-shadow:none}
+body.ly-ux nav.ly-sl .ly-ind{background:var(--ink);box-shadow:0 4px 12px rgba(20,20,19,.25)}
+body.ly-ux nav a.ymnav,html[data-theme="dark"] body.ly-ux nav a.ymnav{color:#a14f08}
+html[data-theme="dark"] body.ly-ux nav a.ymnav{color:var(--gold)}
+
+/* 彈性開關：深色模式切換（拉長回彈） */
+body.ly-ux .top .theme-btn{position:relative;isolation:isolate;width:64px;min-width:64px;height:44px;min-height:44px;background:transparent!important;
+  border-radius:var(--pill);font-size:14px;padding:0 0 0 30px;color:var(--ink)!important;display:inline-flex;align-items:center;justify-content:center}
+body.ly-ux .top .theme-btn::before{content:"";position:absolute;left:2px;right:2px;top:7px;bottom:7px;border-radius:var(--pill);background:var(--line);z-index:-1;transition:background .3s}
+body.ly-ux .top .theme-btn::after{content:"";position:absolute;top:10px;left:6px;width:24px;height:24px;border-radius:var(--pill);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);z-index:-1;
+  transition:left .5s var(--spring),width .5s var(--spring),background .3s}
+html[data-theme="dark"] body.ly-ux .top .theme-btn{padding:0 30px 0 0}
+html[data-theme="dark"] body.ly-ux .top .theme-btn::before{background:var(--acc)}
+html[data-theme="dark"] body.ly-ux .top .theme-btn::after{left:34px;background:#141413}
+body.ly-ux .top .theme-btn.ly-stretch::after{width:34px}
+html[data-theme="dark"] body.ly-ux .top .theme-btn.ly-stretch::after{left:24px}
+body.ly-ux .top .theme-btn:active{transform:none}
+
+/* ---------- 版面 ---------- */
+body.ly-ux .hero{margin:12px 12px 0;border-radius:26px;overflow:hidden;box-shadow:var(--sh)}
+body.ly-ux .hero img{height:210px}
+body.ly-ux .hero div{padding:18px 18px 16px;background:linear-gradient(transparent,rgba(20,20,19,.82))}
+body.ly-ux .hero h1{font-size:27px;font-weight:900;letter-spacing:.5px}
+body.ly-ux .hero p{font-size:14px;font-weight:600;opacity:.92}
+body.ly-ux section{padding:22px 14px 4px}
+body.ly-ux h2,html[data-theme="dark"] body.ly-ux h2{font-size:24px;font-weight:900;letter-spacing:.3px;margin:0 0 6px;border:0;padding:0;color:var(--ink);display:flex;align-items:center;gap:10px}
+body.ly-ux section>h2::before{content:"";width:10px;height:26px;border-radius:6px;background:var(--acc);flex:none}
+body.ly-ux .note,html[data-theme="dark"] body.ly-ux .note{color:var(--muted);font-size:14px;line-height:1.6}
+body.ly-ux .steps{gap:8px}
+body.ly-ux .steps div,html[data-theme="dark"] body.ly-ux .steps div{background:var(--card);border-radius:18px;padding:12px 4px;font-weight:700;box-shadow:var(--sh);color:var(--ink)}
+body.ly-ux .steps b{width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+body.ly-ux .info,html[data-theme="dark"] body.ly-ux .info{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;color:var(--ink)}
+body.ly-ux .info a{color:var(--acc);font-weight:700}
+body.ly-ux .ymentry{border-radius:var(--r);box-shadow:var(--sh)}
+body.ly-ux footer{color:var(--muted)}
+body.ly-ux footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+
+/* ---------- 餐點卡片（固定高度，骨架屏用同樣尺寸）---------- */
+body.ly-ux #menuSecs section>div{display:grid;grid-template-columns:1fr;gap:14px}
+body.ly-ux .card,html[data-theme="dark"] body.ly-ux .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin:0;overflow:hidden;color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+body.ly-ux .card img,body.ly-ux .card .noimg{height:188px;width:100%;display:block;object-fit:cover;cursor:zoom-in}
+body.ly-ux .card .noimg,html[data-theme="dark"] body.ly-ux .card .noimg{flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted);
+  background:repeating-linear-gradient(135deg,var(--acc-soft),var(--acc-soft) 12px,color-mix(in srgb,var(--acc-soft) 70%,var(--card)) 12px,color-mix(in srgb,var(--acc-soft) 70%,var(--card)) 24px)}
+body.ly-ux .card .noimg::before{content:"🍱";font-size:40px}
+body.ly-ux .ci{padding:14px 16px 16px}
+body.ly-ux .ci h3{font-size:20px;font-weight:900;line-height:1.3;letter-spacing:.3px;cursor:pointer;height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.ly-ux .ci p,html[data-theme="dark"] body.ly-ux .ci p{margin:6px 0 10px;font-size:14px;line-height:1.5;color:var(--muted);height:3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.ly-ux .row{gap:8px;min-height:48px}
+body.ly-ux .price,html[data-theme="dark"] body.ly-ux .price{color:var(--hot);font-size:26px;font-weight:900;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+body.ly-ux .price small{font-size:14px;font-weight:800;margin-right:2px;color:var(--ink2)}
+body.ly-ux .qty{gap:6px}
+body.ly-ux .qty button{width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:24px;font-weight:800;box-shadow:0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent)}
+body.ly-ux .qty button.m,html[data-theme="dark"] body.ly-ux .qty button.m{background:var(--line);color:var(--ink);box-shadow:none}
+body.ly-ux .qty input.qin,html[data-theme="dark"] body.ly-ux .qty input.qin{width:54px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
+body.ly-ux .qty input.qin:focus{outline:none;border-color:var(--acc)}
+body.ly-ux .sold{border-radius:var(--pill);background:var(--ink);color:var(--paper)}
+body.ly-ux .lim{border-radius:var(--pill)}
+@media (min-width:640px){body.ly-ux #menuSecs section>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){body.ly-ux #menuSecs section>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){
+  body.ly-ux .top,body.ly-ux header nav{max-width:1120px;margin-left:auto;margin-right:auto}
+  body.ly-ux .hero,body.ly-ux section,body.ly-ux .ymentry,body.ly-ux #pauseBan,body.ly-ux footer,body.ly-ux .a2hs{max-width:1120px;margin-left:auto;margin-right:auto}
+  body.ly-ux .hero{margin-top:16px}body.ly-ux .hero img{height:300px}
+  body.ly-ux .ymentry{width:calc(100% - 28px)}
+}
+/* 第一次資料進來：骨架換成真卡片時淡入（不位移，避免跳動） */
+body.ly-ux #menuSecs.ly-fresh .card{animation:lyFadeIn .32s var(--ease-out) both}
+@keyframes lyFadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- 6. 等高骨架屏 ---------- */
+body.ly-ux .skeleton-wrap .ly-sk-sec{padding:22px 14px 4px}
+body.ly-ux .skeleton-wrap .ly-sk-h2{height:30px;width:42%;margin:0 0 8px}
+body.ly-ux .skeleton-wrap .ly-sk-note{height:14px;width:70%;margin:0 0 14px}
+body.ly-ux .skeleton-wrap .ly-sk-grid{display:grid;grid-template-columns:1fr;gap:14px}
+body.ly-ux .card.ly-skc{box-shadow:none}
+body.ly-ux .card.ly-skc .ly-sk-img{height:188px;border-radius:0}
+body.ly-ux .card.ly-skc .ly-sk-t{height:26px;width:58%;border-radius:8px}
+body.ly-ux .card.ly-skc .ly-sk-p{height:3em;margin:6px 0 10px;font-size:14px;line-height:1.5;border-radius:8px;width:92%}
+body.ly-ux .card.ly-skc .row{min-height:48px}
+body.ly-ux .card.ly-skc .ly-sk-pr{height:30px;width:84px;border-radius:10px}
+body.ly-ux .card.ly-skc .ly-sk-q{height:46px;width:150px;border-radius:var(--pill)}
+body.ly-ux .skeleton-msg{font-weight:700}
+@media (min-width:640px){body.ly-ux .skeleton-wrap .ly-sk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){body.ly-ux .skeleton-wrap .ly-sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){body.ly-ux .skeleton-wrap .ly-sk-sec{max-width:1120px;margin:0 auto}}
+
+/* ---------- 購物車列＋圓鈕（浮起的墨黑膠囊） ---------- */
+body.ly-ux #bar,html[data-theme="dark"] body.ly-ux #bar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:64px;border-radius:24px;
+  padding:8px 12px 8px 20px;background:var(--ink);color:var(--paper);box-shadow:var(--sh2);font-size:15px}
+body.ly-ux #bar:has(+ #fab.show){padding-right:84px}
+body.ly-ux #sum{display:flex;flex-direction:column;line-height:1.15;font-weight:700}
+body.ly-ux #sum .ly-n{font-size:13px;opacity:.75}
+body.ly-ux #sum .ly-t{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+body.ly-ux #sum .ly-t small{font-size:13px;margin-right:2px;opacity:.8}
+body.ly-ux #bar button,html[data-theme="dark"] body.ly-ux #bar button{background:var(--acc);color:var(--acc-ink);min-height:46px;padding:0 22px;border-radius:var(--pill);font-weight:900;font-size:17px}
+body.ly-ux #fab{width:56px;height:56px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));border:0;background:var(--hot);color:#fff;font-size:26px;box-shadow:0 6px 16px rgba(224,105,31,.45)}
+body.ly-ux #fab b{top:-5px;right:-5px;min-width:26px;height:26px;line-height:22px;font-size:15px;background:#fff;color:#141413;border:2px solid var(--hot);font-variant-numeric:tabular-nums}
+body.ly-ux #ybar{left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));border-radius:20px}
+@media (min-width:900px){
+  body.ly-ux #bar{left:max(12px,calc(50% - 380px));right:max(12px,calc(50% - 380px))}
+  body.ly-ux #fab{right:calc(max(12px,calc(50% - 380px)) + 6px)}
+  body.ly-ux #ybar{left:max(12px,calc(50% - 380px));right:max(12px,calc(50% - 380px))}
+}
+/* 懸浮玻璃導覽列（staging-20261203-floating-nav）換成同一套色；圓鈕已收進購物車列，導覽列不用再讓位 */
+@media (max-width:699px){
+  body.ly-ux.ly-fnav header nav.ly-sl,body.ly-ux.ly-fnav:has(#fab.show) header nav.ly-sl{right:12px;background:color-mix(in srgb,var(--paper) 62%,transparent);
+    border:1px solid color-mix(in srgb,var(--card) 70%,transparent);box-shadow:0 10px 28px rgba(20,20,19,.18),0 1px 0 rgba(255,255,255,.6) inset}
+  html[data-theme="dark"] body.ly-ux.ly-fnav header nav.ly-sl{background:rgba(31,31,28,.62);border-color:rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06) inset}
+  body.ly-ux.ly-fnav header nav.ly-sl a{background:transparent;box-shadow:none}
+}
+
+/* ---------- 結帳抽屜（分段：半屏／全屏）---------- */
+body.ly-ux #sheet,body.ly-ux #ysheet,body.ly-ux .mdl{background:rgba(20,20,19,.45)}
+html[data-theme="dark"] body.ly-ux #sheet,html[data-theme="dark"] body.ly-ux #ysheet,html[data-theme="dark"] body.ly-ux .mdl{background:rgba(0,0,0,.62)}
+body.ly-ux #sheet .in,body.ly-ux #ysheet .in,html[data-theme="dark"] body.ly-ux #sheet .in,html[data-theme="dark"] body.ly-ux #ysheet .in{background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:var(--sh2)}
+body.ly-ux #sheet .in{height:92vh;height:92dvh;max-height:none;transition:height .3s var(--ease-out);padding-bottom:0;overscroll-behavior:contain}
+body.ly-ux #sheet.ly-half .in{height:60vh;height:60dvh}
+body.ly-ux #sheet.ly-drag .in{transition:none}
+body.ly-ux #sheet .hd,html[data-theme="dark"] body.ly-ux #sheet .hd{background:var(--card);border-bottom:1px solid var(--line);padding-top:0}
+body.ly-ux #sheet .grab{display:block;width:100%;height:28px;margin:0 0 2px;background:transparent;border:0;padding:0;position:relative;cursor:grab}
+body.ly-ux #sheet .grab::before{content:"";position:absolute;left:50%;top:10px;width:54px;height:6px;margin-left:-27px;border-radius:3px;background:var(--line)}
+body.ly-ux #lySnap{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:800;cursor:grab;touch-action:none}
+body.ly-ux #lySnap i{display:block;width:54px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+body.ly-ux #lySnap span{position:absolute;right:12px;font-style:normal}
+body.ly-ux #sheet .hr h2{font-size:22px;font-weight:900;justify-content:center}
+body.ly-ux #sheet .hr h2::before{display:none}
+body.ly-ux #sheet .back,html[data-theme="dark"] body.ly-ux #sheet .back{min-height:44px;font-size:16px;background:var(--acc-soft);color:var(--acc);border-radius:var(--pill);padding:0 14px}
+body.ly-ux #sheet .x,html[data-theme="dark"] body.ly-ux #sheet .x{width:44px;height:44px;background:var(--line);color:var(--ink)}
+body.ly-ux .ci2{border-bottom-color:var(--line)}
+body.ly-ux .ci2 .th{border-radius:14px}
+body.ly-ux .ci2 .st{color:var(--hot)}
+body.ly-ux label{font-weight:800;color:var(--ink2);margin-top:14px}
+body.ly-ux input,body.ly-ux select,body.ly-ux textarea{border-radius:14px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--ink);min-height:48px}
+body.ly-ux input:focus,body.ly-ux select:focus,body.ly-ux textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+body.ly-ux .btn{border-radius:18px;min-height:52px}
+body.ly-ux .btn.more,html[data-theme="dark"] body.ly-ux .btn.more{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+body.ly-ux #review,html[data-theme="dark"] body.ly-ux #review{background:var(--acc-soft)!important;border:0!important;border-radius:18px!important;color:var(--ink)}
+/* 「送出訂單」黏在抽屜底部，半屏也看得到 */
+body.ly-ux .ly-cta{position:sticky;bottom:0;z-index:3;margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(color-mix(in srgb,var(--card) 0%,transparent),var(--card) 30%);transition:opacity .2s,transform .2s}
+body.ly-ux .ly-cta.ly-off{opacity:0;transform:translateY(8px);pointer-events:none}
+body.ly-ux #lyCta{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:58px;border:0;border-radius:20px;padding:0 20px;
+  background:var(--ink);color:var(--paper);font-size:18px;font-weight:900;box-shadow:var(--sh2);cursor:pointer}
+body.ly-ux #lyCta b{font-variant-numeric:tabular-nums;color:var(--gold)}
+body.ly-ux #lineBtn{border-radius:20px;min-height:58px;font-weight:900}
+body.ly-ux .seg{gap:6px;background:var(--paper);border-radius:18px;padding:4px}
+html[data-theme="dark"] body.ly-ux .seg{background:#141413}
+body.ly-ux .seg button,html[data-theme="dark"] body.ly-ux .seg button{border:0;border-radius:14px;min-height:52px;background:transparent;color:var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+body.ly-ux .seg.ly-sl{position:relative}
+body.ly-ux .seg.ly-sl .ly-ind{background:var(--ink);border-radius:14px;box-shadow:0 4px 12px rgba(20,20,19,.2);
+  transition:transform .5s var(--spring),width .5s var(--spring),height .3s,opacity .2s}
+body.ly-ux .seg.ly-sl button.on,html[data-theme="dark"] body.ly-ux .seg.ly-sl button.on{background:transparent;color:var(--paper)}
+body.ly-ux .seg:not(.ly-sl) button.on{background:var(--ink);color:var(--paper)}
+
+/* ---------- 3. 繪製勾選 ---------- */
+.ly-chk{width:1.05em;height:1.05em;flex:none;overflow:visible}
+.ly-chk path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:lyDraw .42s .06s var(--ease-out,ease-out) forwards}
+.ly-chk.ly-big{width:64px;height:64px;color:#fff;background:var(--acc,#2f7d3b);border-radius:50%;padding:14px;box-sizing:border-box;box-shadow:0 8px 22px rgba(47,125,59,.35)}
+@keyframes lyDraw{to{stroke-dashoffset:0}}
+
+/* ---------- 彈窗（詳情／確認）---------- */
+body.ly-ux .mdl .bx,html[data-theme="dark"] body.ly-ux .mdl .bx{background:var(--card);color:var(--ink);border:0;border-radius:28px;box-shadow:var(--sh2)}
+body.ly-ux .mdl .bb{border-radius:18px;min-height:52px}
+body.ly-ux .mdl .ok,html[data-theme="dark"] body.ly-ux .mdl .ok{background:var(--ink);color:var(--paper)}
+body.ly-ux .mdl h3{font-weight:900}
+body.ly-ux .mdl .bx button:not(.bb){min-height:44px}
+body.ly-ux #sheet.ly-closing,body.ly-ux #ysheet.ly-closing{display:block!important;pointer-events:none}
+body.ly-ux .mdl.ly-closing{display:flex!important;pointer-events:none}
+/* 餐點詳情 */
+body.ly-ux #lyDetail .bx{padding:0;overflow:hidden;text-align:left;max-width:440px}
+body.ly-ux #lyDetail .ly-dimg{height:230px;width:100%;object-fit:cover;display:block;background:var(--acc-soft)}
+body.ly-ux #lyDetail .ly-dimg.noimg{display:flex;align-items:center;justify-content:center;font-size:64px}
+body.ly-ux #lyDetail .ly-db{padding:16px 18px 18px}
+body.ly-ux #lyDetail h3{margin:0;color:var(--ink);font-size:24px;line-height:1.35}
+body.ly-ux #lyDetail .ly-dd{margin:8px 0 12px;font-size:16px;line-height:1.6;color:var(--muted)}
+body.ly-ux #lyDetail .row{margin-bottom:6px}
+body.ly-ux #lyDetail .ly-dx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,20,19,.6);color:#fff;font-size:22px;z-index:2}
+body.ly-ux #lyDetail .bx{position:relative}
+body.ly-ux #lyDetail .ly-dadd{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--acc-ink)}
+
+/* ---------- 1. 按下回彈／2. 跟手波紋 ---------- */
+body.ly-ux button:not(#fab):not(.theme-btn):not(.ly-dx),body.ly-ux .btn,body.ly-ux .bb,body.ly-ux nav a{position:relative;overflow:hidden}
+body.ly-ux button,body.ly-ux .btn,body.ly-ux .bb,body.ly-ux nav a{transition:transform .45s var(--spring),background-color .2s,color .2s,box-shadow .2s;touch-action:manipulation}
+body.ly-ux button:active:not(:disabled),body.ly-ux .btn:active,body.ly-ux .bb:active{transform:scale(.94);transition-duration:.08s}
+body.ly-ux #lySnap:active{transform:none}
+.ly-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:lyRip .55s var(--ease-out,ease-out) forwards;z-index:0}
+@keyframes lyRip{to{transform:scale(1);opacity:0}}
+
+/* ---------- 4. +1 粒子 ---------- */
+.ly-pt{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;z-index:99}
+.ly-plus{position:fixed;left:0;top:0;pointer-events:none;z-index:99;font:900 18px/1 "Noto Sans TC",sans-serif;color:var(--hot,#e0691f);transform:translate(-50%,-50%)}
+body.ly-ux #fab.bump{animation:lyBump .5s var(--spring)}
+@keyframes lyBump{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+/* 小提示（勾＋文字） */
+#lyToast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:var(--pill,999px);
+  background:var(--ink,#141413);color:var(--paper,#fff);font-weight:800;font-size:16px;box-shadow:0 10px 28px rgba(0,0,0,.3);transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  transition:transform .3s var(--ease-out,ease-out),opacity .2s}
+#lyToast.show{transform:translate(-50%,0);opacity:1}
+#lyToast .ly-chk{color:var(--acc,#2f7d3b)}
+html[data-theme="dark"] #lyToast .ly-chk{color:#141413}
+
+/* ---------- 減少動態 ---------- */
+@media (prefers-reduced-motion:reduce){
+  body.ly-ux *,body.ly-ux *::before,body.ly-ux *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}
+  body.ly-ux button:active,body.ly-ux .btn:active,body.ly-ux .bb:active{transform:none}
+  .ly-chk path{stroke-dashoffset:0}
+}

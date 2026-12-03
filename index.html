@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest-customer.json"><meta name="theme-color" content="#3f7d3a"><script src="ly-theme.js"></script><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="蓮緣點餐"><link rel="stylesheet" href="ly-feel.css"><script src="ly-feel.js"></script><script src="ly-skeleton.js"></script>
+<link rel="manifest" href="manifest-customer.json"><meta name="theme-color" content="#3f7d3a"><script src="ly-theme.js"></script><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="蓮緣點餐"><link rel="stylesheet" href="ly-feel.css"><script src="ly-feel.js"></script><script src="ly-skeleton.js"></script><script src="ly-ux.js"></script>
 <title>蓮緣素食餐坊｜台北光復南路純素便當・線上預訂自取</title>
 <meta name="description" content="蓮緣素食餐坊（台北市大安區光復南路410號）純素便當、餐盒、套餐線上預訂，現場自取。電話 02-2703-8823，週一至六 10:00–14:00、16:00–20:00。">
 <link rel="canonical" href="https://yzsueuudpwos-lab.github.io/lianyuan/">
@@ -118,8 +118,8 @@ nav a.ymnav{background:#fff3e6;color:#a15c12;font-weight:800}
 #lyRememberBar a{color:var(--g);font-weight:800;text-decoration:underline;padding:8px 0;display:inline-block}
 
 </style>
-<link rel="stylesheet" href="ly-theme.css"><link rel="stylesheet" href="ly-menu.css">
-</head><body>
+<link rel="stylesheet" href="ly-theme.css"><link rel="stylesheet" href="ly-menu.css"><link rel="stylesheet" href="ly-ux.css">
+</head><body class="ly-ux">
 <header><div class="top"><b>🪷 蓮緣素食餐坊</b><span class="top-r"><button type="button" id="theme-btn" class="theme-btn" aria-label="改成深色模式">🌙</button><a href="tel:0227038823">📞 02-2703-8823</a></span></div>
 <nav><span id="catNav"><a href="#c1">人氣餐盒</a><a href="#c2">套餐</a><a href="#c3">單點</a></span><a class="ymnav" href="#yearmeal">🧧 年菜預覽</a><a href="#how">訂購方式</a><a href="#info">店家資訊</a></nav></header>
 <div class="a2hs" id="a2hs" role="note" hidden><span class="a2hs-t">📲 把蓮緣點餐加到主畫面，用起來會全螢幕像 App：Safari 點分享 → 加入主畫面</span><button type="button" class="a2hs-x" id="a2hs-x" aria-label="關閉提示">✕</button></div>
@@ -224,7 +224,7 @@ function imgOf(m){if(S.menu)return m[4];const u=S.photo[m[1]];return /^https:\/\
 function render(){const cats=[];M.forEach(m=>{if(!cats.includes(m[0]))cats.push(m[0])});const sid=c=>{const k=Object.keys(CATN).find(k=>CATN[k]==c);return k?'c'+k:'cx'+cats.indexOf(c)};
  document.getElementById('menuSecs').innerHTML=cats.map((c,j)=>`<section id="${sid(c)}"><h2>${esc(c)}</h2>${CATNOTE[c]?`<p class="note">${CATNOTE[c]}</p>`:''}<div id="L${j}"></div></section>`).join('');
  document.getElementById('catNav').innerHTML=cats.map(c=>`<a href="#${sid(c)}">${esc(c)}</a>`).join('');
-M.forEach((m,i)=>{const so=!!S.soldOut[m[1]],img=imgOf(m),L=m[5].lim?`<span class="lim">🧧 限定 ${md(m[5].from)}–${md(m[5].to)} 取餐</span>`:'';document.getElementById('L'+cats.indexOf(m[0])).insertAdjacentHTML('beforeend',`<div class="card${so?' so':''}">${img?`<img loading="lazy" src="${esc(img)}" alt="${esc(m[1])}">`:'<div class="noimg">建置中，等待管理人員建圖</div>'}<div class="ci"><h3>${esc(m[1])}</h3>${L}<p>${esc(m[3])}</p><div class="row"><span class="price">$${m[2]}</span>${so?'<span class="sold">今天賣完・明天起可訂</span>':''}<div class="qty"><button class="m" onclick="chg(${i},-1)">−</button><input class="qin" id="q${i}" value="${q[i]}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="done" aria-label="${esc(m[1])} 數量" onfocus="this.select()" oninput="setQ(${i},this.value,false)" onchange="setQ(${i},this.value,true)" onblur="setQ(${i},this.value,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><button onclick="chg(${i},1)">＋</button></div></div></div></div>`)});try{window.ymOnMenuRender&&window.ymOnMenuRender()}catch(err){}}
+M.forEach((m,i)=>{const so=!!S.soldOut[m[1]],img=imgOf(m),L=m[5].lim?`<span class="lim">🧧 限定 ${md(m[5].from)}–${md(m[5].to)} 取餐</span>`:'';document.getElementById('L'+cats.indexOf(m[0])).insertAdjacentHTML('beforeend',`<div class="card${so?' so':''}">${img?`<img loading="lazy" src="${esc(img)}" alt="${esc(m[1])}">`:'<div class="noimg">建置中，等待管理人員建圖</div>'}<div class="ci"><h3>${esc(m[1])}</h3>${L}<p>${esc(m[3])}</p><div class="row"><span class="price"><small>NT$</small>${m[2]}</span>${so?'<span class="sold">今天賣完・明天起可訂</span>':''}<div class="qty"><button class="m" onclick="chg(${i},-1)">−</button><input class="qin" id="q${i}" value="${q[i]}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="done" aria-label="${esc(m[1])} 數量" onfocus="this.select()" oninput="setQ(${i},this.value,false)" onchange="setQ(${i},this.value,true)" onblur="setQ(${i},this.value,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><button onclick="chg(${i},1)">＋</button></div></div></div></div>`)});try{window.ymOnMenuRender&&window.ymOnMenuRender()}catch(err){}}
 // 第一次載入菜單：內容區先顯示骨架，資料到了再換真實菜單。之後每 2 分鐘重整不要再蓋骨架（避免閃爍）。
 let lyMenuFirst=true;
 function lyMenuDone(fromNet){
@@ -270,7 +270,7 @@ function cartSet(i,v,fin){const d=String(v).replace(/[^0-9]/g,'').slice(0,3),n=M
   if(window.lyFillTot)lyFillTot();else{document.getElementById('ctot').textContent=`合計 $${tot()}（共 ${cnt()} 份）`;document.getElementById('items').textContent=lines().join('\n')+`\n合計：$${tot()}`}}}
 // 往下滑標題列關閉
 (function(){let y0=null,dy=0;const hd=()=>document.getElementById('sheetHd'),inn=()=>document.querySelector('#sheet .in');
- document.addEventListener('touchstart',e=>{if(hd()&&hd().contains(e.target)&&!e.target.closest('button')){y0=e.touches[0].clientY;dy=0}},{passive:true});
+ document.addEventListener('touchstart',e=>{if(window.lyUx&&lyUx.sheetDrag)return;if(hd()&&hd().contains(e.target)&&!e.target.closest('button')){y0=e.touches[0].clientY;dy=0}},{passive:true});
  document.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);inn().style.transform=`translateY(${dy}px)`},{passive:true});
  document.addEventListener('touchend',()=>{if(y0===null)return;y0=null;if(dy>80)closeSheet();else inn().style.transform=''})})();
 function txt(){const v=id=>document.getElementById(id).value.trim();
@@ -349,7 +349,7 @@ function setPM(v){PM=v;setMode()}
 function cancelUrl(id,t){return location.origin+location.pathname+'?cancel='+encodeURIComponent(id)+'&t='+encodeURIComponent(t)}
 async function gpost(o){const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()}
 function mdl(id,html){const m=document.getElementById(id);document.getElementById(id=='okMdl'?'okBx':'cBx').innerHTML=html;m.style.display=html?'flex':'none'}
-function showOk(){mdl('okMdl',`<div style="font-size:48px">✅</div><h3 style="color:#2e7d32">訂單已送出！<br>編號 ${esc(window.SID)}</h3>
+function showOk(){mdl('okMdl',`<div style="font-size:48px">${window.lyCheck?lyCheck(true):'✅'}</div><h3 style="color:#2e7d32">訂單已送出！<br>編號 ${esc(window.SID)}</h3>
  <div style="text-align:left;background:#f6faf3;border:1.5px solid #cfe5c4;border-radius:10px;padding:8px 12px;margin:8px 0;max-height:48vh;overflow:auto;font-size:15px;line-height:1.6"><b>🧾 購物明細</b><br>${M.map((m,i)=>q[i]?esc(m[1])+' × '+q[i]+' = $'+(m[2]*q[i]):null).filter(Boolean).join('<br>')}${window.lyReviewTotHtml?lyReviewTotHtml():'<div style="border-top:1px dashed #9c9;margin-top:4px;font-weight:700">共 '+cnt()+' 份｜合計 $'+tot()+'</div>'}🕒 ${window.isDelivery&&isDelivery()?'希望送達：':'取餐：'}${esc((isPre()&&document.getElementById('pd').selectedOptions[0]?document.getElementById('pd').selectedOptions[0].text+' ':'')+(document.getElementById('tm').selectedOptions[0]?document.getElementById('tm').selectedOptions[0].text:''))}<br>${window.lyReviewExtra?lyReviewExtra():''}</div>
  <p>最後一步：按下面綠色按鈕，在 LINE 按「傳送」，店家回覆『收到』才算成功。</p>
  <a class="bb ln" id="goLine" href="${esc(lineUrl(txt()))}">💬 開啟 LINE 傳送訂單</a>
